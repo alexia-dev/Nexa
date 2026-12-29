@@ -37,10 +37,24 @@ jobs:
         run: |
           pyinstaller --noconfirm --clean --onefile --windowed --name NEXA --add-data "ui;ui" --collect-all kivymd main.py
 
-      - name: Publicar EXE
+      - name: Testar lógica e persistência
+        run: python -m unittest discover -s tests -v
+
+      - name: Instalar NSIS
+        run: choco install nsis --yes --no-progress
+
+      - name: Gerar instalador Windows
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" installer.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publicar EXE e instalador
         uses: actions/upload-artifact@v4
         with:
           name: nexa-windows
-          path: dist/NEXA.exe
+          path: |
+            dist/NEXA.exe
+            dist/NEXA-Setup.exe
           if-no-files-found: error
           retention-days: 14

@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 
@@ -17,7 +18,7 @@ class Database:
         return connection
 
     def initialize(self) -> None:
-        with self.connect() as connection:
+        with closing(self.connect()) as connection, connection:
             connection.executescript(
                 """
                 CREATE TABLE IF NOT EXISTS appointments (
@@ -37,10 +38,10 @@ class Database:
             )
 
     def execute(self, sql: str, parameters: tuple = ()) -> int:
-        with self.connect() as connection:
+        with closing(self.connect()) as connection, connection:
             cursor = connection.execute(sql, parameters)
             return int(cursor.lastrowid or 0)
 
     def fetch_all(self, sql: str, parameters: tuple = ()) -> list[sqlite3.Row]:
-        with self.connect() as connection:
+        with closing(self.connect()) as connection, connection:
             return list(connection.execute(sql, parameters).fetchall())

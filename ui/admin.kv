@@ -22,30 +22,19 @@
                 size_hint_y: None
                 height: dp(270)
                 MDLabel:
-                    text: "USUÁRIOS E PERFIS"
+                    text: "DADOS LOCAIS"
                     bold: True
                     theme_text_color: "Custom"
                     text_color: app.text_color
                 MDLabel:
-                    text: "Administradores  •  2"
+                    id: record_counts
+                    text: "Carregando..."
                     theme_text_color: "Custom"
                     text_color: app.muted_color
                 MDLabel:
-                    text: "Recepção  •  4"
+                    text: "Ambiente de teste: permissões e auditoria ainda não implementadas."
                     theme_text_color: "Custom"
                     text_color: app.muted_color
-                MDLabel:
-                    text: "Faturamento  •  2"
-                    theme_text_color: "Custom"
-                    text_color: app.muted_color
-                MDLabel:
-                    text: "Clínico  •  6"
-                    theme_text_color: "Custom"
-                    text_color: app.muted_color
-                MDLabel:
-                    text: "Auditoria: ativa"
-                    theme_text_color: "Custom"
-                    text_color: 0.60, 0.95, 0.78, 1
                 NexaButton:
-                    text: "ATUALIZAR CONFIGURAÇÕES"
-                    on_release: root.save_status()
+                    text: "ATUALIZAR TOTAIS"
+                    on_release: root.refresh_status()
