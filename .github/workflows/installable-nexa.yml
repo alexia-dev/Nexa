@@ -22,7 +22,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ant zip unzip autoconf automake libtool pkg-config zlib1g-dev libffi-dev libssl-dev cmake libncurses5-dev libncursesw5-dev
           python -m pip install 'buildozer==1.5.0' 'cython==0.29.37' setuptools wheel
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
       - run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
           sed -i "/^\[app\]/a android.sdk_path = $ANDROID_HOME\nandroid.ndk_path = $ANDROID_HOME/ndk/27.2.12479018\nandroid.ant_path = /usr/share/ant\nandroid.skip_update = True" buildozer.spec
