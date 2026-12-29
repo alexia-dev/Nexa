@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-      - feature/mobile-desktop-quality-20261229
 
 permissions:
   contents: read
