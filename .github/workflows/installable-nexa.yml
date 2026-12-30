@@ -27,6 +27,13 @@ jobs:
           packages: 'platform-tools'
       - run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          # Buildozer 1.5 still looks under tools/bin; modern SDK uses cmdline-tools.
+          SDKMANAGER="$(realpath "$(command -v sdkmanager)")"
+          if [ ! -x "$ANDROID_HOME/tools/bin/sdkmanager" ]; then
+            mkdir -p "$ANDROID_HOME/tools"
+            ln -s "$(dirname "$SDKMANAGER")" "$ANDROID_HOME/tools/bin"
+          fi
+          test -x "$ANDROID_HOME/tools/bin/sdkmanager"
           sed -i "/^\[app\]/a android.sdk_path = $ANDROID_HOME\nandroid.ndk_path = $ANDROID_HOME/ndk/27.2.12479018\nandroid.ant_path = /usr/share/ant\nandroid.skip_update = True" buildozer.spec
           buildozer -v android debug
       - uses: actions/upload-artifact@v4
