@@ -1,5 +1,7 @@
 from kivymd.app import MDApp
 
+from core.money import format_brl
+from repositories.search import SearchRepository
 from screens.base import NexaScreen
 
 
@@ -11,23 +13,16 @@ class CentralScreen(NexaScreen):
             return
 
         app = MDApp.get_running_app()
-        appointments = app.appointments.recent(20)
-        billings = app.billing.recent(20)
+        rows = SearchRepository(app.database).search(query)
         matches = []
-        needle = query.casefold()
-
-        for row in appointments:
-            if needle in row["patient_name"].casefold() or needle in row["appointment_type"].casefold():
-                matches.append(
-                    f"Instrua • {row['patient_name']} • {row['appointment_type']}"
-                )
-
-        for row in billings:
-            if needle in row["patient_name"].casefold():
-                matches.append(
-                    f"Nexa Bill • {row['patient_name']} • {row['value_cents'] / 100:.2f}"
-                )
-
+        for row in rows:
+            detail = (
+                row["detail"] if row["module"] == "Instrua"
+                else format_brl(row["value_cents"])
+            )
+            matches.append(f"{row['module']} • {row['patient_name']} • {detail}")
+        if len(rows) == 100:
+            matches.append("Primeiros 100 resultados. Refine a pesquisa.")
         self.ids.search_result.text = (
             "\n".join(matches)
             if matches
