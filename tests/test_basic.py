@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 
@@ -36,16 +37,15 @@ def test_modular_frontend_exists():
 
 
 def test_public_repo_does_not_embed_real_patient_data():
-    forbidden = ["CPF", "RG", "CNS", "patient_document", "document_number"]
-    targets = [
-        Path("main.py"),
-        Path("README.md"),
-        Path(".github/workflows/ci.yml"),
+    # Match identifier VALUES, not words such as "organizar" or documentation
+    # references to CPF/RG/CNS fields. This is a guardrail, not a full audit.
+    targets = [Path("main.py"), Path("README.md"), Path(".github/workflows/ci.yml")]
+    patterns = [
+        r"(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)",
+        r"(?i)\b(?:cpf|rg|cns|patient_document|document_number)\b[\s\"']*[:=][\s\"']*\d[\d.\- ]{5,}",
     ]
-    text = "\n".join(
-        p.read_text(encoding="utf-8")
-        for p in targets
-        if p.exists()
-    ).lower()
-    for token in forbidden:
-        assert token.lower() not in text
+    for path in targets:
+        if path.exists():
+            source = path.read_text(encoding="utf-8")
+            for pattern in patterns:
+                assert not re.search(pattern, source), f"Potential identifier value: {path}"
