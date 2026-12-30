@@ -30,8 +30,9 @@ jobs:
           # Buildozer 1.5 still looks under tools/bin; modern SDK uses cmdline-tools.
           SDKMANAGER="$(realpath "$(command -v sdkmanager)")"
           if [ ! -x "$ANDROID_HOME/tools/bin/sdkmanager" ]; then
-            mkdir -p "$ANDROID_HOME/tools"
-            ln -s "$(dirname "$SDKMANAGER")" "$ANDROID_HOME/tools/bin"
+            mkdir -p "$ANDROID_HOME/tools/bin"
+            printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$SDKMANAGER" > "$ANDROID_HOME/tools/bin/sdkmanager"
+            chmod +x "$ANDROID_HOME/tools/bin/sdkmanager"
           fi
           test -x "$ANDROID_HOME/tools/bin/sdkmanager"
           sed -i "/^\[app\]/a android.sdk_path = $ANDROID_HOME\nandroid.ndk_path = $ANDROID_HOME/ndk/27.2.12479018\nandroid.ant_path = /usr/share/ant\nandroid.skip_update = True" buildozer.spec
